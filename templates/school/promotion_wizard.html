@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">🎓 Assistant de Promotion - Étape 1/3</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <strong>📋 Processus de Promotion:</strong><br>
+                    1. Sélection des années → 2. Revue des décisions → 3. Exécution
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Année Scolaire Actuelle</label>
+                            <select name="academic_year_from" class="form-select" required>
+                                <option value="">Sélectionner l'année de départ...</option>
+                                {% for year in academic_years %}
+                                <option value="{{ year.id }}" {% if year == current_year %}selected{% endif %}>
+                                    {{ year.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-muted">Année en cours des élèves</small>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Année Scolaire Cible</label>
+                            <select name="academic_year_to" class="form-select" required>
+                                <option value="">Sélectionner l'année cible...</option>
+                                {% for year in academic_years %}
+                                <option value="{{ year.id }}" {% if year == next_year %}selected{% endif %}>
+                                    {{ year.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-muted">Nouvelle année des élèves</small>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center">
+                        <button type="submit" name="set_years" class="btn btn-success btn-lg">
+                            ➡️ Continuer vers l'Étape 2
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Statistics Card -->
+        {% if current_year %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">📊 Aperçu de l'Année Actuelle</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-4">
+                        <h4>{{ current_year.classsection_set.count }}</h4>
+                        <small>Classes</small>
+                    </div>
+                    <div class="col-md-4">
+                        <h4>
+                            {% with total=0 %}
+                                {% for class in current_year.classsection_set.all %}
+                                    {% with total=total|add:class.current_student_count %}{% endwith %}
+                                {% endfor %}
+                                {{ total }}
+                            {% endwith %}
+                        </h4>
+                        <small>Élèves Total</small>
+                    </div>
+                    <div class="col-md-4">
+                        <h4>{{ current_year.name }}</h4>
+                        <small>Année en Cours</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Classement - {{ class_section.name }}</h1>
+    <div>
+        <a href="{% url 'class_detail' class_section.id %}" class="btn btn-outline-secondary">← Retour</a>
+    </div>
+</div>
+
+<!-- Trimester Selection -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <form method="get" class="row g-3">
+                    <div class="col-md-8">
+                        <select name="trimester" class="form-select" onchange="this.form.submit()">
+                            <option value="1" {% if trimester == 1 %}selected{% endif %}>Premier Trimestre</option>
+                            <option value="2" {% if trimester == 2 %}selected{% endif %}>Deuxième Trimestre</option>
+                            <option value="3" {% if trimester == 3 %}selected{% endif %}>Troisième Trimestre</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="col-md-6 text-end">
+                <span class="badge bg-primary fs-6">{{ student_rankings|length }} élèves classés</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Ranking Table -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Classement du {{ trimester }}ème Trimestre</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th width="80">Rang</th>
+                        <th>Élève</th>
+                        <th width="120" class="text-center">Moyenne</th>
+                        <th width="150" class="text-center">Mention</th>
+                        <th width="100" class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ranking in student_rankings %}
+                    <tr>
+                        <td>
+                            {% if ranking.position <= 3 %}
+                            <span class="badge {% if ranking.position == 1 %}bg-warning{% elif ranking.position == 2 %}bg-secondary{% else %}bg-danger{% endif %} fs-6">
+                                {{ ranking.position }}
+                            </span>
+                            {% else %}
+                            <span class="badge bg-light text-dark">{{ ranking.position }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <strong>{{ ranking.student.first_name }} {{ ranking.student.last_name }}</strong>
+                            <br>
+                            <small class="text-muted">#{{ ranking.student.student_id }} • Liste: {{ ranking.assignment.roll_number }}</small>
+                        </td>
+                        <td class="text-center">
+                            {% if ranking.average %}
+                            <span class="fs-5 fw-bold {% if ranking.average >= 9.5 %}text-success{% else %}text-danger{% endif %}">
+                                {{ ranking.average|floatformat:2 }}
+                            </span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if ranking.average %}
+                            <span class="badge {% if ranking.mention == 'Échec' %}bg-danger{% else %}bg-success{% endif %}">
+                                {{ ranking.mention }}
+                            </span>
+                            {% else %}
+                            <span class="badge bg-secondary">Non noté</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <a href="{% url 'student_detail' ranking.student.id %}" class="btn btn-sm btn-outline-primary">
+                                👁️ Voir
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-4">
+                            <p class="text-muted">Aucun élève à classer.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics -->
+<!-- Statistics -->
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body text-center">
+                <h4>{{ total_students }}</h4>
+                <p>Élèves Classés</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body text-center">
+                <h4>{{ class_average|floatformat:2 }}</h4>
+                <p>Moyenne Classe</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body text-center">
+                <h4>{{ successful_students }}</h4>
+                <p>Avec Mention</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body text-center">
+                <h4>{{ trimester }}</h4>
+                <p>Trimestre</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

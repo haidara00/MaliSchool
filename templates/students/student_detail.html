@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Détails de l'Élève</h1>
+    <div>
+        <a href="{% url 'students_list' %}" class="btn btn-outline-secondary">← Retour</a>
+        <a href="{% url 'edit_student' student.id %}" class="btn btn-warning">✏️ Modifier</a>
+        <a href="{% url 'delete_student' student.id %}" class="btn btn-danger">🗑️ Supprimer</a>
+
+        
+    </div>
+    <div class="card mt-3">
+        <div class="card-header">
+            <h5 class="mb-0">📄 Bulletins PDF</h5>
+        </div>
+        <div class="card-body">
+            <div class="btn-group">
+                <a href="{% url 'report_card_trimester' student.id 1 %}" class="btn btn-outline-primary">
+                    📋 Trimestre 1
+                </a>
+                <a href="{% url 'report_card_trimester' student.id 2 %}" class="btn btn-outline-primary">
+                    📋 Trimestre 2
+                </a>
+                <a href="{% url 'report_card_trimester' student.id 3 %}" class="btn btn-outline-primary">
+                    📋 Trimestre 3
+                </a>
+                <a href="{% url 'report_card_annual' student.id %}" class="btn btn-outline-success">
+                    📊 Bulletin Annuel
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Student Information -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Informations Personnelles</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr><th>Matricule:</th><td>{{ student.student_id }}</td></tr>
+                    <tr><th>Nom:</th><td>{{ student.last_name }}</td></tr>
+                    <tr><th>Prénom:</th><td>{{ student.first_name }}</td></tr>
+                    <tr><th>Date Naissance:</th><td>{{ student.date_of_birth }}</td></tr>
+                    <tr><th>Lieu Naissance:</th><td>{{ student.place_of_birth }}</td></tr>
+                    <tr><th>Sexe:</th><td>{{ student.get_gender_display }}</td></tr>
+                    <tr><th>Contact Parent:</th><td>{{ student.parent_contact }}</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Current Class -->
+        {% if current_assignment %}
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0">Classe Actuelle</h5>
+            </div>
+            <div class="card-body">
+                <h6>{{ current_assignment.class_section.name }}</h6>
+                <p class="mb-1">Année: {{ current_assignment.academic_year.name }}</p>
+                <p class="mb-0">Numéro de liste: {{ current_assignment.roll_number }}</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Grades by Trimester -->
+    <div class="col-md-8">
+        {% for trimester, subjects in grades_by_trimester.items %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">{{ trimester }}ème Trimestre</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Matière</th>
+                                <th>Devoir</th>
+                                <th>Composition</th>
+                                <th>Finale</th>
+                                <th>Mention</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for subject_name, grade in subjects.items %}
+                            <tr>
+                                <td>{{ subject_name }}</td>
+                                <td>{{ grade.note_devoir|default:"-" }}</td>
+                                <td>{{ grade.note_examen|default:"-" }}</td>
+                                <td><strong>{{ grade.final_grade|default:"-" }}</strong></td>
+                                <td>
+                                    <span class="badge {% if grade.get_mention == 'Échec' %}bg-danger{% else %}bg-success{% endif %}">
+                                        {{ grade.get_mention|default:"-" }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if grade.is_passing %}
+                                    <span class="badge bg-success">✅ Réussi</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">❌ Échec</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="card">
+            <div class="card-body text-center">
+                <p class="text-muted">Aucune note enregistrée pour cette année.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

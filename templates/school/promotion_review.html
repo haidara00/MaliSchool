@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="mb-0">🎓 Assistant de Promotion - Étape 2/3</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <strong>⚠️ Revue des Décisions de Promotion</strong><br>
+                    Vérifiez et ajustez les décisions automatiques avant de procéder.
+                </div>
+
+                <!-- Promotion Summary -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card text-white bg-primary">
+                            <div class="card-body text-center">
+                                <h4>{{ total_students }}</h4>
+                                <p>Élèves Total</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-white bg-success">
+                            <div class="card-body text-center">
+                                <h4>{{ promoted_count }}</h4>
+                                <p>Promus</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-white bg-danger">
+                            <div class="card-body text-center">
+                                <h4>{{ repeated_count }}</h4>
+                                <p>Redoublants</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-white bg-info">
+                            <div class="card-body text-center">
+                                <h4>
+                                    {% if total_students > 0 %}
+                                        {% widthratio promoted_count total_students 100 %}%
+                                    {% else %}
+                                        0%
+                                    {% endif %}
+                                </h4>
+                                <p>Taux Réussite</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <!-- Students Table -->
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Élève</th>
+                                    <th>Classe Actuelle</th>
+                                    <th>Moyenne Annuelle</th>
+                                    <th>Décision Automatique</th>
+                                    <th>Décision Finale</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for decision in student_decisions %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ decision.student.first_name }} {{ decision.student.last_name }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ decision.student.student_id }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ decision.class_from.name }}</span>
+                                    </td>
+                                    <td>
+                                        {% if decision.annual_average %}
+                                            <span class="badge {% if decision.annual_average >= 9.5 %}bg-success{% else %}bg-danger{% endif %}">
+                                                {{ decision.annual_average|floatformat:2 }}/20
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Non noté</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if decision.decision == 'promoted' %}
+                                            <span class="badge bg-success">✅ Promu</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">❌ Redouble</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <select name="decision_{{ decision.student.id }}" class="form-select form-select-sm">
+                                            <option value="promoted" {% if decision.decision == 'promoted' %}selected{% endif %}>
+                                                ✅ Promu
+                                            </option>
+                                            <option value="repeated" {% if decision.decision == 'repeated' %}selected{% endif %}>
+                                                ❌ Redouble
+                                            </option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <button type="submit" name="update_decisions" class="btn btn-success btn-lg">
+                            💾 Sauvegarder les Décisions et Continuer
+                        </button>
+                        <a href="{% url 'promotion_wizard' %}" class="btn btn-secondary btn-lg">
+                            ← Retour
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

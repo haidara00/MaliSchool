@@ -1,0 +1,270 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- DEBUG: Check what variables exist -->
+<!-- search_query: {{ search_query }} -->
+<!-- student_data: {{ student_data|length }} -->
+<!-- total_students: {{ total_students }} -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Gestion des Élèves</h1>
+    <a href="{% url 'add_student' %}" class="btn btn-success">
+        ➕ Ajouter un Élève
+    </a>
+</div>
+
+<!-- Search and Filter -->
+<!-- Enhanced Search and Filter -->
+<div class="card mb-4">
+
+    <div class="card-header">
+        <h5 class="mb-0">🔍 Recherche et Filtres</h5>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <input type="text" name="search" class="form-control" 
+                           placeholder="Rechercher un élève..." 
+                           value="{{ search_query }}">
+                    <select name="search_type" class="form-select" style="max-width: 150px;">
+                        <option value="name" {% if search_type == 'name' %}selected{% endif %}>Par nom</option>
+                        <option value="id" {% if search_type == 'id' %}selected{% endif %}>Par matricule</option>
+                        <option value="class" {% if search_type == 'class' %}selected{% endif %}>Par classe</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">🔍 Rechercher</button>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex gap-2">
+                    {% if search_query %}
+                    <a href="{% url 'students_list' %}" class="btn btn-outline-secondary">
+                        ✖️ Effacer la recherche
+                    </a>
+                    {% endif %}
+                    <span class="badge bg-info align-self-center">
+                        {{ total_students }} élève{{ total_students|pluralize }} trouvé{{ total_students|pluralize:"s" }}
+                    </span>
+                </div>
+            </div>
+        </form>
+        
+        {% if selected_class %}
+        <div class="mt-3">
+            <span class="badge bg-info">Filtré par: {{ selected_class.name }}</span>
+            <a href="{% url 'students_list' %}" class="btn btn-sm btn-outline-secondary ms-2">
+                ✖️ Supprimer le filtre
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+<!-- Bulk Actions -->
+<div class="card mb-3" id="bulk-actions" style="display: none;">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <span id="selected-count">0</span> élève(s) sélectionné(s)
+            </div>
+            <div class="btn-group">
+                <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#assignClassModal">
+                    🏫 Assigner à une classe
+                </button>
+                <button type="button" class="btn btn-danger btn-sm" id="bulk-delete-btn">
+                    🗑️ Supprimer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Students Table -->
+<!-- Students Table -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Liste des Élèves</h5>
+    </div>
+    <div class="card-body">
+        {% if student_data %}        
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th width="50">
+                            <input type="checkbox" id="select-all">
+                        </th>
+                        <th>Matricule</th>
+                        <th>Nom</th>
+                        <th>Prénom</th>
+                        <th>Date Naissance</th>
+                        <th>Classe Actuelle</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for data in student_data %}
+                    {% with student=data.student current_class=data.current_class %}
+                    <tr>
+                        <td>
+                            <input type="checkbox" name="student_ids" value="{{ student.id }}" class="student-checkbox">
+                        </td>
+                        <td><strong>{{ student.student_id }}</strong></td>
+                        <td>{{ student.last_name }}</td>
+                        <td>{{ student.first_name }}</td>
+                        <td>{{ student.date_of_birth }}</td>
+                        <td>
+                            {% if current_class %}
+                            <span class="badge bg-primary">{{ current_class.name }}</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Non assigné</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'student_detail' student.id %}" class="btn btn-outline-primary">👁️</a>
+                                <a href="{% url 'edit_student' student.id %}" class="btn btn-outline-warning">✏️</a>
+                                <a href="{% url 'delete_student' student.id %}" class="btn btn-outline-danger">🗑️</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endwith %}
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4">
+                            {% if search_query %}
+                            <p class="text-muted">Aucun élève trouvé pour "{{ search_query }}"</p>
+                            <a href="{% url 'students_list' %}" class="btn btn-primary">Voir tous les élèves</a>
+                            {% else %}
+                            <p class="text-muted">Aucun élève enregistré.</p>
+                            <a href="{% url 'add_student' %}" class="btn btn-primary">➕ Ajouter le premier élève</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            {% if search_query %}
+            <p class="text-muted">Aucun élève trouvé pour "{{ search_query }}"</p>
+            <a href="{% url 'students_list' %}" class="btn btn-primary">Voir tous les élèves</a>
+            {% else %}
+            <p class="text-muted">Aucun élève enregistré.</p>
+            <a href="{% url 'add_student' %}" class="btn btn-primary">➕ Ajouter le premier élève</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Bulk Assign Modal -->
+<div class="modal fade" id="assignClassModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">🏫 Assigner des élèves à une classe</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="{% url 'bulk_assign_class' %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <p id="selected-students-info">Assigner <span id="modal-selected-count">0</span> élève(s) sélectionné(s) à:</p>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Année Scolaire:</label>
+                        <select name="academic_year_id" class="form-select" required>
+                            <option value="{{ current_year.id }}" selected>
+                                {{ current_year.name }}
+                            </option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Classe:</label>
+                        <select name="class_section_id" class="form-select" required>
+                            <option value="">Sélectionner une classe...</option>
+                            {% for class in current_year.classsection_set.all %}
+                            <option value="{{ class.id }}">
+                                {{ class.name }} - {{ class.class_level.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div id="student-ids-container">
+                        <!-- Student IDs will be added here by JavaScript -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-primary">💾 Assigner</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const selectAll = document.getElementById('select-all');
+    const checkboxes = document.querySelectorAll('.student-checkbox');
+    const bulkActions = document.getElementById('bulk-actions');
+    const selectedCount = document.getElementById('selected-count');
+    
+    // Select all functionality
+    selectAll.addEventListener('change', function() {
+        checkboxes.forEach(checkbox => {
+            checkbox.checked = this.checked;
+        });
+        updateBulkActions();
+    });
+    
+    // Individual checkbox functionality
+    checkboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', updateBulkActions);
+    });
+    
+    function updateBulkActions() {
+        const selected = document.querySelectorAll('.student-checkbox:checked').length;
+        selectedCount.textContent = selected;
+        bulkActions.style.display = selected > 0 ? 'block' : 'none';
+        
+        // Update select all checkbox
+        selectAll.checked = selected === checkboxes.length;
+        selectAll.indeterminate = selected > 0 && selected < checkboxes.length;
+    }
+    
+    // Bulk delete confirmation
+    document.getElementById('bulk-delete-btn').addEventListener('click', function() {
+        const selected = getSelectedStudents();
+        if (selected.length > 0 && confirm(`Supprimer ${selected.length} élève(s) ?`)) {
+            // Implement bulk delete
+        }
+    });
+    // Update modal when shown
+    document.getElementById('assignClassModal').addEventListener('show.bs.modal', function() {
+        const selected = getSelectedStudents();
+        document.getElementById('modal-selected-count').textContent = selected.length;
+        
+        // Add hidden inputs for selected student IDs
+        const container = document.getElementById('student-ids-container');
+        container.innerHTML = '';
+        selected.forEach(studentId => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'student_ids';
+            input.value = studentId;
+            container.appendChild(input);
+        });
+    });
+
+    function getSelectedStudents() {
+        return Array.from(document.querySelectorAll('.student-checkbox:checked'))
+                .map(checkbox => checkbox.value);
+    }
+    function getSelectedStudents() {
+        return Array.from(document.querySelectorAll('.student-checkbox:checked'))
+                   .map(checkbox => checkbox.value);
+    }
+});
+</script>
+{% endblock %}

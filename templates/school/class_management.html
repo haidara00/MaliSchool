@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Gestion des Classes</h1>
+    <div>
+        <a href="{% url 'add_subject' %}" class="btn btn-info me-2">📚 Ajouter une Matière</a>
+        <a href="{% url 'add_class' %}" class="btn btn-success">➕ Ajouter une Classe</a>
+    </div>
+</div>
+
+<p class="lead">Année Scolaire: {{ current_year.name }}</p>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body text-center">
+                <h4>{{ total_classes }}</h4>
+                <p>Classes</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body text-center">
+                <h4>{{ classes|length }}</h4>
+                <p>Classes Actives</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Liste des Classes</h5>
+    </div>
+    <div class="card-body">
+        {% if classes %}
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Niveau</th>
+                        <th>Élèves</th>
+                        <th>Capacité</th>
+                        <th>Taux Remplissage</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for class in classes %}
+                    <tr>
+                        <td>
+                            <strong>{{ class.name }}</strong>
+                        </td>
+                        <td>{{ class.class_level.name }}</td>
+                        <td>
+                            <span class="badge bg-primary">{{ class.current_student_count }}</span>
+                        </td>
+                        <td>{{ class.capacity }}</td>
+                        <td>
+                            <div class="progress" style="height: 20px;">
+                                {% widthratio class.current_student_count class.capacity 100 as percentage %}
+                                <div class="progress-bar {% if percentage > 90 %}bg-danger{% elif percentage > 75 %}bg-warning{% else %}bg-success{% endif %}" 
+                                     role="progressbar" style="width: {{ percentage }}%">
+                                    {{ percentage }}%
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'class_detail' class.id %}" class="btn btn-outline-primary">👁️</a>
+                                <a href="{% url 'students_list_class' class.id %}" class="btn btn-outline-info">👥</a>
+                                <a href="{% url 'edit_class' class.id %}" class="btn btn-outline-warning">✏️</a>
+                                <a href="{% url 'grade_entry' %}?class_id={{ class.id }}" class="btn btn-outline-success">📝</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <p class="text-muted">Aucune classe créée pour cette année.</p>
+            <a href="{% url 'add_class' %}" class="btn btn-primary">
+                ➕ Créer la première classe
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

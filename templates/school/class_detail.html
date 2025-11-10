@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>{{ class_section.name }}</h1>
+    <div>
+        <span class="badge bg-primary fs-6">{{ student_count }} élèves</span>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Informations de la Classe</h5>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <tr>
+                        <th>Niveau:</th>
+                        <td>{{ class_section.class_level.name }}</td>
+                    </tr>
+                    <tr>
+                        <th>Année Scolaire:</th>
+                        <td>{{ class_section.academic_year.name }}</td>
+                    </tr>
+                    <tr>
+                        <th>Capacité:</th>
+                        <td>{{ class_section.current_student_count }} / {{ class_section.capacity }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Actions</h5>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'students_list_class' class_section.id %}" class="btn btn-primary w-100 mb-2">
+                    👥 Voir tous les Élèves
+                </a>
+                <a href="{% url 'grade_entry' %}?class_id={{ class_section.id }}" class="btn btn-success w-100 mb-2">
+                    📝 Saisir les Notes
+                </a>
+                <a href="{% url 'class_ranking' class_section.id %}" class="btn btn-info w-100 mb-2">
+                        🏆 Classement
+                    </a>
+                <a href="#" class="btn btn-warning w-100">
+                    📊 Rapports
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Student Preview -->
+<div class="card mt-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Élèves de la Classe</h5>
+        <a href="{% url 'students_list_class' class_section.id %}" class="btn btn-sm btn-outline-primary">
+            Voir tous
+        </a>
+    </div>
+    <div class="card-body">
+        {% if students %}
+        <div class="row">
+            {% for assignment in students|slice:":6" %}
+            <div class="col-md-4 col-6 mb-2">
+                <a href="{% url 'student_detail' assignment.student.id %}" class="text-decoration-none">
+                    <div class="card h-100">
+                        <div class="card-body text-center p-3">
+                            <h6 class="card-title mb-1">{{ assignment.student.first_name }}</h6>
+                            <p class="card-text text-muted small mb-0">{{ assignment.student.last_name }}</p>
+                            <small class="text-muted">#{{ assignment.roll_number }}</small>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted">Aucun élève dans cette classe.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Subjects Section -->
+<div class="card h-100">
+    <div class="card-body">
+        <h6 class="card-title">{{ subject.name }}</h6>
+        <p class="card-text">
+            <small class="text-muted">
+                Coefficient: <strong>{{ subject.coefficient }}</strong>
+            </small>
+            {% if subject.teacher_name %}
+            <br>
+            <small class="text-muted">
+                Enseignant: {{ subject.teacher_name }}
+            </small>
+            {% endif %}
+        </p>
+    </div>
+    <div class="card-footer">
+        <div class="d-flex justify-content-between align-items-center">
+            <small class="text-muted">{{ class_section.class_level.name }}</small>
+
+        </div>
+    </div>
+</div>        
+        <!-- Subjects Summary -->
+        <!-- Subjects Summary -->
+        <!-- Subjects Summary - WORKING VERSION -->
+<div class="mt-3 p-3 bg-light rounded">
+    <div class="row text-center">
+        <div class="col-md-4">
+            <h5>{{ subjects.count }}</h5>
+            <small>Matières</small>
+        </div>
+        <div class="col-md-4">
+            <h5>
+                {% with total_coef=subjects|length %}
+                    {{ total_coef }}
+                {% endwith %}
+            </h5>
+            <small>Total Coefficients</small>
+        </div>
+        <div class="col-md-4">
+            <h5>
+                {% for subject in subjects %}
+                    {% if forloop.first %}
+                        {{ subject.coefficient }}
+                    {% endif %}
+                {% endfor %}
+            </h5>
+            <small>Coefficient Max</small>
+        </div>
+    </div>
+</div>
+{% endblock %}

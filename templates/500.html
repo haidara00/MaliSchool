@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="text-center py-5">
+    <h1>500 - Erreur serveur</h1>
+    <p>Une erreur s'est produite. Notre équipe a été notifiée.</p>
+    <a href="{% url 'dashboard' %}" class="btn btn-primary">Retour au tableau de bord</a>
+</div>
+{% endblock %}

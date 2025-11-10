@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">{{ action }} une Matière</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                        <div class="text-danger small">
+                            {{ field.errors }}
+                        </div>
+                        {% endif %}
+                        {% if field.help_text %}
+                        <div class="form-text">{{ field.help_text }}</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success">
+                            {% if action == 'Modifier' %}💾 Mettre à jour{% else %}➕ Ajouter la matière{% endif %}
+                        </button>
+                        <a href="{% url 'class_management' %}" class="btn btn-secondary">Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        {% if subject %}
+        <!-- Subject Usage Info -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">📊 Utilisation de la Matière</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Niveau:</strong> {{ subject.class_level.name }}</p>
+                <p><strong>Coefficient:</strong> {{ subject.coefficient }}</p>
+                {% if subject.teacher_name %}
+                <p><strong>Enseignant:</strong> {{ subject.teacher_name }}</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

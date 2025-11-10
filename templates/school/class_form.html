@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">{{ action }} une Classe</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                        <div class="text-danger small">
+                            {{ field.errors }}
+                        </div>
+                        {% endif %}
+                        {% if field.help_text %}
+                        <div class="form-text">{{ field.help_text }}</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success">
+                            {% if action == 'Modifier' %}💾 Mettre à jour{% else %}➕ Créer la classe{% endif %}
+                        </button>
+                        <a href="{% url 'class_management' %}" class="btn btn-secondary">Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        {% if class_section %}
+        <!-- Class Statistics -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">📊 Statistiques de la Classe</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-4">
+                        <h4>{{ class_section.current_student_count }}</h4>
+                        <p class="text-muted">Élèves inscrits</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h4>{{ class_section.capacity }}</h4>
+                        <p class="text-muted">Capacité maximum</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h4>
+                            {% widthratio class_section.current_student_count class_section.capacity 100 %}%
+                        </h4>
+                        <p class="text-muted">Taux de remplissage</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

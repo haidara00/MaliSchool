@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Toutes les Classes</h1>
+    <div>
+        <a href="{% url 'class_management' %}" class="btn btn-success">⚙️ Gestion Classes</a>
+    </div>
+</div>
+
+<p class="lead">Année Scolaire: {{ current_year.name }}</p>
+
+{% for level_name, classes in classes_by_level.items %}
+<div class="card mb-4">
+    <div class="card-header bg-light">
+        <h5 class="mb-0">{{ level_name }}</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            {% for class_section in classes %}
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ class_section.name }}</h5>
+                        <p class="card-text">
+                            <small class="text-muted">
+                                {{ class_section.current_student_count }} élèves
+                            </small>
+                        </p>
+                    </div>
+                    <div class="card-footer">
+                        <a href="{% url 'class_detail' class_section.id %}" class="btn btn-primary btn-sm">
+                            Voir la Classe
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="alert alert-info">
+    Aucune classe créée pour l'année en cours.
+</div>
+{% endfor %}
+{% endblock %}

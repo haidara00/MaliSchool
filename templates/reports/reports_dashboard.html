@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1>Génération des Bulletins</h1>
+        <p class="lead">Générez les bulletins trimestriels et annuels</p>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Quick Actions -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Génération Rapide</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Générer les bulletins par classe:</p>
+                
+                {% for class_section in classes %}
+                <div class="mb-3">
+                    <h6>{{ class_section.name }}</h6>
+                    <div class="btn-group">
+                        <a href="#" class="btn btn-sm btn-outline-primary">Trimestre 1</a>
+                        <a href="#" class="btn btn-sm btn-outline-primary">Trimestre 2</a>
+                        <a href="#" class="btn btn-sm btn-outline-primary">Trimestre 3</a>
+                        <a href="#" class="btn btn-sm btn-outline-success">Annuel</a>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted">Aucune classe disponible.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Individual Student Reports -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Bulletin Individuel</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Générer le bulletin d'un élève spécifique:</p>
+                
+                <form method="get" action="{% url 'students_list' %}" class="mb-3">
+                    <div class="input-group">
+                        <input type="text" name="search" class="form-control" placeholder="Rechercher un élève...">
+                        <button type="submit" class="btn btn-primary">🔍 Rechercher</button>
+                    </div>
+                </form>
+                
+                <div class="alert alert-info">
+                    <small>
+                        💡 <strong>Astuce:</strong> Recherchez un élève, puis cliquez sur "📄 Bulletin" 
+                        dans sa page de détails pour générer son bulletin.
+                    </small>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Instructions -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">Instructions</h5>
+            </div>
+            <div class="card-body">
+                <ul class="small">
+                    <li>Les bulletins incluent toutes les matières avec coefficients</li>
+                    <li>Calcul automatique des moyennes selon le système malien</li>
+                    <li>Mentions officielles: Très Bien, Bien, Assez Bien, Passable, Échec</li>
+                    <li>Format PDF professionnel avec en-tête de l'école</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

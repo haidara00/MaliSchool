@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm;
+            @top-left {
+                content: "REPUBLIQUE DU MALI";
+                font-size: 10pt;
+            }
+            @bottom-right {
+                content: "Page " counter(page) " of " counter(pages);
+                font-size: 10pt;
+            }
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.4;
+            font-size: 10pt;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 1.5cm;
+            border-bottom: 2px solid #333;
+            padding-bottom: 0.5cm;
+        }
+        
+        .school-name {
+            font-size: 14pt;
+            font-weight: bold;
+            margin-bottom: 0.2cm;
+        }
+        
+        .title {
+            text-align: center;
+            font-size: 12pt;
+            font-weight: bold;
+            margin: 1cm 0;
+        }
+        
+        .student-info {
+            margin-bottom: 1cm;
+            width: 100%;
+        }
+        
+        .student-info td {
+            padding: 2px 0;
+        }
+        
+        .grades-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1cm 0;
+            font-size: 8pt;
+        }
+        
+        .grades-table th, .grades-table td {
+            border: 1px solid #000;
+            padding: 4px;
+            text-align: center;
+        }
+        
+        .grades-table th {
+            background-color: #f0f0f0;
+            font-weight: bold;
+        }
+        
+        .average-row {
+            background-color: #e0e0e0;
+            font-weight: bold;
+        }
+        
+        .footer {
+            margin-top: 2cm;
+            text-align: center;
+        }
+        
+        .signature {
+            margin-top: 1.5cm;
+        }
+        
+        .calculation {
+            font-size: 9pt;
+            margin-top: 0.5cm;
+            padding: 0.3cm;
+            background-color: #f8f9fa;
+            border-left: 4px solid #007bff;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div>REPUBLIQUE DU MALI</div>
+        <div>{{ school_info.ministere }}</div>
+        <div>{{ school_info.academie }}</div>
+        <div>{{ school_info.circonscription }}</div>
+        <div class="school-name">{{ school_info.name }}</div>
+        <div>{{ school_info.address }} - Tél: {{ school_info.phone }}</div>
+    </div>
+
+    <!-- Title -->
+    <div class="title">
+        BULLETIN DE NOTES - {{ report_type }}
+    </div>
+
+    <!-- Student Information -->
+    <table class="student-info">
+        <tr>
+            <td width="25%"><strong>Élève:</strong></td>
+            <td>{{ student.first_name }} {{ student.last_name }}</td>
+        </tr>
+        <tr>
+            <td><strong>Matricule:</strong></td>
+            <td>{{ student.student_id }}</td>
+        </tr>
+        <tr>
+            <td><strong>Classe:</strong></td>
+            <td>{{ assignment.class_section.name }} - {{ assignment.class_section.class_level.name }}</td>
+        </tr>
+        <tr>
+            <td><strong>Année Scolaire:</strong></td>
+            <td>{{ current_year.name }}</td>
+        </tr>
+    </table>
+
+    <!-- Grades Table -->
+    <table class="grades-table">
+        <thead>
+            <tr>
+                <th>MATIERE</th>
+                <th>DEVOIR</th>
+                <th>COMPOSITION</th>
+                <th>COEFFICIENT</th>
+                <th>NOTE PONDÉRÉE</th>
+                <th>MENTION</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in table_data %}
+            <tr {% if row.is_average %}class="average-row"{% endif %}>
+                <td>{{ row.matiere }}</td>
+                <td>{{ row.devoir }}</td>
+                <td>{{ row.composition }}</td>
+                <td>{{ row.coefficient }}</td>
+                <td>{{ row.note_ponderee }}</td>
+                <td>{{ row.mention }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Moyenne Générale Calculation -->
+    <div class="calculation">
+        <strong>MOYENNE GÉNÉRALE = ({{ weighted_sum }}) ÷ ({{ total_coefficients }}) = {{ moyenne_generale }}/20</strong>
+        <br>
+        <strong>MENTION: {{ mention_generale }}</strong>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div>Arrêté le présent bulletin à {{ school_info.name }}, le {% now "d/m/Y" %}</div>
+        <div class="signature">
+            {{ school_info.principal_name }}<br>
+            {{ school_info.principal_title }}
+        </div>
+    </div>
+</body>
+</html>
